@@ -309,7 +309,7 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-3">
             {data.habits.map((habit) => (
               <HabitCard
                 key={habit.id}
