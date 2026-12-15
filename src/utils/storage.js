@@ -38,6 +38,7 @@ function createSeedData() {
   return {
     version: 1,
     theme: 'dark',
+    soundEnabled: true,
     habits: [
       {
         id: crypto.randomUUID(),
@@ -74,6 +75,7 @@ export function loadAppData() {
     return {
       version: parsed.version || 1,
       theme: parsed.theme === 'light' ? 'light' : 'dark',
+      soundEnabled: parsed.soundEnabled !== false,
       habits: parsed.habits,
     };
   } catch {
@@ -126,6 +128,7 @@ export async function importAppData(file) {
       data: {
         version: parsed.version || 1,
         theme: parsed.theme === 'light' ? 'light' : 'dark',
+        soundEnabled: parsed.soundEnabled !== false,
         habits: parsed.habits,
       },
     };

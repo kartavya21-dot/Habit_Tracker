@@ -1,4 +1,20 @@
 import confetti from 'canvas-confetti';
+import successAudioUrl from '../assets/success.mp3';
+
+let celebrationAudio = null;
+
+export function playSuccessSound() {
+  try {
+    if (!celebrationAudio) {
+      celebrationAudio = new Audio(successAudioUrl);
+      celebrationAudio.volume = 0.75;
+    }
+    celebrationAudio.currentTime = 0;
+    celebrationAudio.play().catch(() => {});
+  } catch {
+    // Ignore audio errors when playback is restricted
+  }
+}
 
 export function firePRConfetti() {
   const duration = 1800;

@@ -8,6 +8,8 @@ import {
   Moon,
   WifiOff,
   Smartphone,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   loadAppData,
@@ -17,7 +19,7 @@ import {
   getTodayStr,
 } from './utils/storage';
 import { getDailyTotals, getHabitStats, getPersonalRecord, formatNum } from './utils/stats';
-import { firePRConfetti, fireWinConfetti } from './utils/celebrate';
+import { firePRConfetti, fireWinConfetti, playSuccessSound } from './utils/celebrate';
 import HabitCard from './components/HabitCard';
 import HabitModal from './components/HabitModal';
 import CelebrationToast from './components/CelebrationToast';
@@ -146,8 +148,10 @@ export default function App() {
     }));
 
     // Progressive overload celebration logic
+    const soundOn = data.soundEnabled !== false;
     if (newTodayTotal > prevPR && prevTodayTotal <= prevPR) {
       firePRConfetti();
+      if (soundOn) playSuccessSound();
       showToast({
         type: 'pr',
         title: `NEW PERSONAL RECORD! 🏆`,
@@ -155,6 +159,7 @@ export default function App() {
       });
     } else if (prevWeeklyAvg > 0 && newTodayTotal > prevWeeklyAvg && prevTodayTotal <= prevWeeklyAvg) {
       fireWinConfetti();
+      if (soundOn) playSuccessSound();
       showToast({
         type: 'win',
         title: `Above 7-Day Average! 🔥`,
@@ -195,6 +200,13 @@ export default function App() {
     setData((prev) => ({
       ...prev,
       theme: prev.theme === 'dark' ? 'light' : 'dark',
+    }));
+  };
+
+  const toggleSound = () => {
+    setData((prev) => ({
+      ...prev,
+      soundEnabled: prev.soundEnabled === false,
     }));
   };
 
@@ -264,6 +276,19 @@ export default function App() {
               onChange={handleImport}
               className="hidden"
             />
+
+            <button
+              onClick={toggleSound}
+              className="rounded-xl border border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+              aria-label={data.soundEnabled !== false ? 'Mute celebration sound' : 'Unmute celebration sound'}
+              title={data.soundEnabled !== false ? 'Celebration sound: On' : 'Celebration sound: Muted'}
+            >
+              {data.soundEnabled !== false ? (
+                <Volume2 className="h-4 w-4 text-emerald-500" />
+              ) : (
+                <VolumeX className="h-4 w-4 text-slate-400" />
+              )}
+            </button>
 
             <button
               onClick={toggleTheme}
