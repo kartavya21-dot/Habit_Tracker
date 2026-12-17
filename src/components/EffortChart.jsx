@@ -1,7 +1,15 @@
 import { useMemo, useState } from 'react';
 import { getDailyTotals, getDateRange, formatNum } from '../utils/stats';
 
-export default function EffortChart({ entries, unit, color = '#10b981', weeklyAvg, prMax }) {
+export default function EffortChart({
+  entries,
+  unit,
+  color = '#10b981',
+  weeklyAvg,
+  prMax,
+  selectedDate,
+  onSelectDate,
+}) {
   const [range, setRange] = useState(14);
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
@@ -124,14 +132,23 @@ export default function EffortChart({ entries, unit, color = '#10b981', weeklyAv
             const x = i * (barWidth + barGap);
             const y = chartHeight - barH;
             const isPRDay = prMax > 0 && d.value >= prMax;
+            const isSelected = selectedDate === d.date;
 
             return (
               <g
                 key={d.date}
                 onMouseEnter={() => setHoveredIdx(i)}
                 onMouseLeave={() => setHoveredIdx(null)}
+                onClick={() => onSelectDate?.(d.date)}
                 className="cursor-pointer"
               >
+                <rect
+                  x={x}
+                  y={0}
+                  width={barWidth}
+                  height={chartHeight}
+                  fill="transparent"
+                />
                 <rect
                   x={x}
                   y={y}
@@ -139,7 +156,9 @@ export default function EffortChart({ entries, unit, color = '#10b981', weeklyAv
                   height={barH}
                   rx={Math.min(4, barWidth / 2)}
                   fill={d.value > 0 ? (isPRDay ? '#f59e0b' : color) : '#334155'}
-                  opacity={d.value > 0 ? (hoveredIdx === i ? 1 : 0.85) : 0.25}
+                  opacity={d.value > 0 ? (hoveredIdx === i || isSelected ? 1 : 0.85) : 0.25}
+                  stroke={isSelected ? '#ffffff' : 'none'}
+                  strokeWidth={isSelected ? 1.5 : 0}
                 />
                 {(range === 14 ? i % 2 === 0 : i % 5 === 0) && (
                   <text

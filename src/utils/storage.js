@@ -8,7 +8,7 @@ export function getTodayStr() {
   return `${year}-${month}-${day}`;
 }
 
-function offsetDateStr(daysAgo) {
+export function offsetDateStr(daysAgo) {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
   const year = d.getFullYear();

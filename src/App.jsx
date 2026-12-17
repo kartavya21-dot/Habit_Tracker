@@ -121,24 +121,24 @@ export default function App() {
     }));
   };
 
-  const handleLogEffort = (habitId, amount) => {
+  const handleLogEffort = (habitId, amount, targetDate = getTodayStr()) => {
     const todayStr = getTodayStr();
     const habit = data.habits.find((h) => h.id === habitId);
     if (!habit) return;
 
     const prevTotals = getDailyTotals(habit.entries);
-    const prevTodayTotal = prevTotals.get(todayStr) || 0;
+    const prevDateTotal = prevTotals.get(targetDate) || 0;
     const prevPR = getPersonalRecord(habit.entries).max;
     const prevWeeklyAvg = getHabitStats(habit.entries).weeklyAvg;
 
     const newEntry = {
       id: crypto.randomUUID(),
-      date: todayStr,
+      date: targetDate,
       amount,
       timestamp: Date.now(),
     };
 
-    const newTodayTotal = prevTodayTotal + amount;
+    const newDateTotal = prevDateTotal + amount;
 
     setData((prev) => ({
       ...prev,
@@ -147,25 +147,48 @@ export default function App() {
       ),
     }));
 
-    // Progressive overload celebration logic
-    const soundOn = data.soundEnabled !== false;
-    if (newTodayTotal > prevPR && prevTodayTotal <= prevPR) {
-      firePRConfetti();
-      if (soundOn) playSuccessSound();
-      showToast({
-        type: 'pr',
-        title: `NEW PERSONAL RECORD! 🏆`,
-        message: `${habit.name}: ${formatNum(newTodayTotal)} ${habit.unit} today (prev PR: ${formatNum(prevPR)} ${habit.unit})!`,
-      });
-    } else if (prevWeeklyAvg > 0 && newTodayTotal > prevWeeklyAvg && prevTodayTotal <= prevWeeklyAvg) {
-      fireWinConfetti();
-      if (soundOn) playSuccessSound();
-      showToast({
-        type: 'win',
-        title: `Above 7-Day Average! 🔥`,
-        message: `${habit.name}: ${formatNum(newTodayTotal)} ${habit.unit} beats your ${formatNum(prevWeeklyAvg)} ${habit.unit} weekly avg!`,
-      });
+    // Progressive overload celebration logic (when logging for today)
+    if (targetDate === todayStr) {
+      const soundOn = data.soundEnabled !== false;
+      if (newDateTotal > prevPR && prevDateTotal <= prevPR) {
+        firePRConfetti();
+        if (soundOn) playSuccessSound();
+        showToast({
+          type: 'pr',
+          title: `NEW PERSONAL RECORD! 🏆`,
+          message: `${habit.name}: ${formatNum(newDateTotal)} ${habit.unit} today (prev PR: ${formatNum(prevPR)} ${habit.unit})!`,
+        });
+      } else if (
+        prevWeeklyAvg > 0 &&
+        newDateTotal > prevWeeklyAvg &&
+        prevDateTotal <= prevWeeklyAvg
+      ) {
+        fireWinConfetti();
+        if (soundOn) playSuccessSound();
+        showToast({
+          type: 'win',
+          title: `Above 7-Day Average! 🔥`,
+          message: `${habit.name}: ${formatNum(newDateTotal)} ${habit.unit} beats your ${formatNum(prevWeeklyAvg)} ${habit.unit} weekly avg!`,
+        });
+      }
     }
+  };
+
+  const handleUpdateEntry = (habitId, entryId, newAmount) => {
+    if (!newAmount || newAmount <= 0) return;
+    setData((prev) => ({
+      ...prev,
+      habits: prev.habits.map((h) =>
+        h.id === habitId
+          ? {
+              ...h,
+              entries: h.entries.map((e) =>
+                e.id === entryId ? { ...e, amount: newAmount } : e
+              ),
+            }
+          : h
+      ),
+    }));
   };
 
   const handleDeleteEntry = (habitId, entryId) => {
@@ -340,6 +363,7 @@ export default function App() {
                 key={habit.id}
                 habit={habit}
                 onLogEffort={handleLogEffort}
+                onUpdateEntry={handleUpdateEntry}
                 onDeleteEntry={handleDeleteEntry}
                 onEdit={(h) => {
                   setEditingHabit(h);

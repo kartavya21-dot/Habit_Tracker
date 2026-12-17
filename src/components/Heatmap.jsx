@@ -1,7 +1,14 @@
 import { useMemo, useState } from 'react';
 import { getDailyTotals, formatNum } from '../utils/stats';
 
-export default function Heatmap({ entries, unit, color = '#10b981', prMax }) {
+export default function Heatmap({
+  entries,
+  unit,
+  color = '#10b981',
+  prMax,
+  selectedDate,
+  onSelectDate,
+}) {
   const [hovered, setHovered] = useState(null);
 
   const { weeks } = useMemo(() => {
@@ -66,7 +73,7 @@ export default function Heatmap({ entries, unit, color = '#10b981', prMax }) {
           </span>
         ) : (
           <span className="text-xs text-slate-400 dark:text-slate-500">
-            Hover a square for details
+            Click a square to edit that day
           </span>
         )}
       </div>
@@ -77,16 +84,24 @@ export default function Heatmap({ entries, unit, color = '#10b981', prMax }) {
             <div key={wIdx} className="flex flex-col gap-1">
               {week.map((cell) => {
                 const opacity = getOpacity(cell.value);
+                const isSelected = !cell.isFuture && selectedDate === cell.date;
                 return (
                   <div
                     key={cell.date}
                     onMouseEnter={() => !cell.isFuture && setHovered(cell)}
                     onMouseLeave={() => setHovered(null)}
+                    onClick={() => !cell.isFuture && onSelectDate?.(cell.date)}
                     className={`h-3.5 w-3.5 rounded-[3px] transition-transform hover:scale-125 ${
                       cell.isFuture
                         ? 'opacity-0 pointer-events-none'
-                        : cell.value === 0
+                        : 'cursor-pointer'
+                    } ${
+                      !cell.isFuture && cell.value === 0
                         ? 'bg-slate-200 dark:bg-slate-800'
+                        : ''
+                    } ${
+                      isSelected
+                        ? 'ring-2 ring-slate-900 ring-offset-1 dark:ring-white dark:ring-offset-slate-950'
                         : ''
                     }`}
                     style={
